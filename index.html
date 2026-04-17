@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reported Speech - Premium Experience</title>
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #6d28d9;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --success: #10b981;
+            --error: #ef4444;
+            --border: #334155;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at top right, rgba(139, 92, 246, 0.15), transparent),
+                              radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.1), transparent);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card);
+            padding: 2.5rem;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            border: 1px solid var(--border);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none; }
+
+        /* --- DISEÑO DE INICIO --- */
+        .hero-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), #c084fc);
+            border-radius: 22px;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .title-main {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #ddd6fe, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        /* --- ELEMENTOS DEL QUIZ --- */
+        .progress-wrapper {
+            width: 100%;
+            height: 8px;
+            background: #334155;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #a78bfa, var(--primary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .options-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 16px;
+            background: #0f172a;
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); box-shadow: 0 0 15px rgba(139, 92, 246, 0.2); }
+
+        button {
+            padding: 16px 24px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .btn-main { background: var(--primary); color: white; width: 100%; }
+        .btn-main:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+
+        .btn-opt { background: #334155; color: #cbd5e1; text-align: left; }
+        .btn-opt:hover:not(:disabled) { background: #475569; }
+
+        .correct { background: var(--success) !important; color: white; }
+        .wrong { background: var(--error) !important; color: white; }
+
+        .feedback { margin: 15px 0; font-weight: 600; min-height: 24px; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="inicio">
+        <div class="hero-icon">✍️</div>
+        <h1 class="title-main">Reported Speech</h1>
+        <p class="subtitle">Domina los cambios de tiempos verbales y comandos en inglés.<br><small>(5 preguntas aleatorias)</small></p>
+        <button class="btn-main" onclick="iniciar()">COMENZAR DESAFÍO</button>
+    </div>
+
+    <div class="container hidden" id="quiz">
+        <div class="progress-wrapper"><div class="progress-fill" id="barrita"></div></div>
+        <h3 id="pregunta" style="min-height: 60px;"></h3>
+        <div id="area-respuesta"></div>
+        <div id="feedback" class="feedback"></div>
+        <button id="btnSiguiente" class="btn-main hidden" onclick="siguiente()">SIGUIENTE PREGUNTA</button>
+    </div>
+
+    <div class="container hidden" id="resultado">
+        <h1 class="title-main">¡Completado!</h1>
+        <div style="font-size: 4rem; font-weight: 800; color: var(--primary); margin: 20px 0;" id="nota">0.0</div>
+        <p id="detalle" style="color: #94a3b8; margin-bottom: 25px;"></p>
+        <button class="btn-main" onclick="iniciar()">INTENTAR DE NUEVO</button>
+        <button onclick="location.reload()" style="background:transparent; color:#64748b; margin-top:15px; width:100%;">Cerrar Sesión</button>
+    </div>
+
+    <script>
+        const banco = [
+            { p: "'I can't do it without your help' → She said she ________ it without my help.", ans: "couldn't do", type: "in" },
+            { p: "'The meeting may start early' → He told us that the meeting ________ start early.", ans: "might", type: "in" },
+            { p: "'I must leave early' → He said that he ________ leave early.", ans: "had to", type: "in" },
+            { p: "'You should talk to Jim' → She said that I ________ talk to Jim.", ans: "should", type: "in" },
+            { p: "'Get out!' → She told me ________.", ans: "to get out", type: "in" },
+            { p: "'I am exhausted' → He said he...", ops: ["is exhausted", "was exhausted", "had been exhausted"], c: 1, type: "ch" },
+            { p: "'I will help you' → He said he...", ops: ["will help me", "would help me", "helps me"], c: 1, type: "ch" },
+            { p: "'I am studying' → She told me she...", ops: ["was studying", "is studying", "studied"], c: 0, type: "ch" },
+            { p: "'Tom is here' → She said Tom was...", ops: ["here", "there", "in that place"], c: 1, type: "ch" },
+            { p: "'I arrived yesterday' → She said she had arrived...", ops: ["yesterday", "the day before", "that day"], c: 1, type: "ch" }
+        ];
+
+        let quizActual = [], index = 0, puntos = 0, respondido = false;
+
+        function iniciar() {
+            quizActual = [...banco].sort(() => Math.random() - 0.5).slice(0, 5);
+            index = 0; puntos = 0;
+            document.getElementById("inicio").classList.add("hidden");
+            document.getElementById("resultado").classList.add("hidden");
+            document.getElementById("quiz").classList.remove("hidden");
+            mostrar();
+        }
+
+        function mostrar() {
+            respondido = false;
+            const data = quizActual[index];
+            const area = document.getElementById("area-respuesta");
+            const feedback = document.getElementById("feedback");
+            const btnSig = document.getElementById("btnSiguiente");
+
+            document.getElementById("pregunta").innerText = data.p;
+            document.getElementById("barrita").style.width = (index / 5) * 100 + "%";
+            feedback.innerText = "";
+            btnSig.classList.add("hidden");
+            area.innerHTML = "";
+
+            if (data.type === "ch") {
+                const caja = document.createElement("div");
+                caja.className = "options-grid";
+                data.ops.forEach((opt, i) => {
+                    const b = document.createElement("button");
+                    b.innerText = opt;
+                    b.className = "btn-opt";
+                    b.onclick = () => {
+                        if(respondido) return; respondido = true;
+                        if(i === data.c) { b.classList.add("correct"); puntos++; feedback.innerText = "¡Correcto!"; feedback.style.color = "var(--success)"; }
+                        else { b.classList.add("wrong"); caja.children[data.c].classList.add("correct"); feedback.innerText = "Incorrecto"; feedback.style.color = "var(--error)"; }
+                        btnSig.classList.remove("hidden");
+                    };
+                    caja.appendChild(b);
+                });
+                area.appendChild(caja);
+            } else {
+                const input = document.createElement("input");
+                input.type = "text";
+                input.placeholder = "Escribe tu respuesta...";
+                input.id = "user-in";
+                input.autocomplete = "off";
+                
+                const bCheck = document.createElement("button");
+                bCheck.innerText = "COMPROBAR";
+                bCheck.className = "btn-main";
+                bCheck.style.marginTop = "10px";
+                
+                const validar = () => {
+                    let v = input.value.trim().toLowerCase();
+                    if(!v || respondido) return; respondido = true;
+                    input.disabled = true; bCheck.classList.add("hidden");
+                    if(v === data.ans.toLowerCase()) { input.style.borderColor = "var(--success)"; puntos++; feedback.innerText = "¡Bien hecho!"; feedback.style.color = "var(--success)"; }
+                    else { input.style.borderColor = "var(--error)"; feedback.innerHTML = `Incorrecto. Era: <b style="color:white">${data.ans}</b>`; feedback.style.color = "var(--error)"; }
+                    btnSig.classList.remove("hidden");
+                };
+
+                bCheck.onclick = validar;
+                input.onkeypress = (e) => { if(e.key === "Enter") validar(); };
+                area.appendChild(input);
+                area.appendChild(bCheck);
+                input.focus();
+            }
+        }
+
+        function siguiente() {
+            index++;
+            if (index < 5) mostrar();
+            else {
+                document.getElementById("quiz").classList.add("hidden");
+                document.getElementById("resultado").classList.remove("hidden");
+                document.getElementById("nota").innerText = ((puntos / 5) * 10).toFixed(1);
+                document.getElementById("detalle").innerText = `Lograste ${puntos} de 5 aciertos.`;
+            }
+        }
+    </script>
+</body>
+</html>
